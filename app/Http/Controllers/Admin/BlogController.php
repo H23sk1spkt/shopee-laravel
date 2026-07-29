@@ -26,7 +26,9 @@ class BlogController extends Controller
     public function list_member_detail($id)
     {
         $blog = DB::table('blogs')->find($id);
-        return view('frontend.blog.blogDetails', compact('blog'));
+        $prev=DB::table('blogs')->where('id','>',$id)->orderBy('id','asc')->first();
+        $next=DB::table('blogs')->where('id','<',$id)->orderBy('id','desc')->first();
+        return view('frontend.blog.blogDetails', compact('blog','prev','next'));
     }
     public function list_member()
     {

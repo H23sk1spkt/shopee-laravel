@@ -26,14 +26,14 @@
 </div>
 @endforeach
 <div class="text-center">
-    @if(!$blogs->onFirstPage())
-        <a href="{{$blogs->previousPageUrl()}}" class="btn btn-default">
-            Previous
-        </a>
-    @endif
+    @for($i=1;$i<=$blogs->lastPage();$i++)
+    <a href="{{$blogs->url($i)}}" class="btn {{$blogs->currentPage() == $i ? 'btn-primary' : 'btn-default'}}">
+        {{$i}}
+    </a>
+    @endfor
     @if($blogs->hasMorePages())
         <a href="{{$blogs->nextPageUrl()}}" class="btn btn-default">
-            Next
+            >>
         </a>
     @endif
 

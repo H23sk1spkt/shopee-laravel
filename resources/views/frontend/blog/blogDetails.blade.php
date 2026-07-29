@@ -22,7 +22,17 @@
         <a href="">
             <img src="{{asset('uploads/user/avatar/'.$blog->image)}}" alt="">
         </a>
-        <p>{{$blog->content}}</p>
+        <div class="blog-content">{!! $blog->content !!}</div>
+        <div class="pager-area">
+            <ul class="pager pull-right">
+                @if($prev)
+                <a href="{{route('blog.member.detail' , $prev->id)}}" class="btn btn-default">Prev</a>
+                @endif
+                @if($next)
+                <a href="{{route('blog.member.detail' , $next->id)}}" class="btn btn-default">Next</a>
+                @endif
+            </ul>
+		</div>
     </div>
 </div><!--/blog-post-area-->
 @endsection
