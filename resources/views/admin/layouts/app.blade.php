@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="{{ asset('assets/libs/chartist/dist/chartist.min.css') }}">
 
     <!-- Main Style -->
-    <link rel="stylesheet" href="{{ asset('dist/css/style.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('admin/dist/css/style.min.css') }}">
 
     @stack('css')
 
@@ -25,48 +25,49 @@
 
 <body>
 
-<div class="preloader">
-    <div class="lds-ripple">
-        <div class="lds-pos"></div>
-        <div class="lds-pos"></div>
+    <div class="preloader">
+        <div class="lds-ripple">
+            <div class="lds-pos"></div>
+            <div class="lds-pos"></div>
+        </div>
     </div>
-</div>
 
-<div id="main-wrapper"
-    data-layout="vertical"
-    data-navbarbg="skin6"
-    data-sidebartype="full"
-    data-sidebar-position="fixed"
-    data-header-position="fixed"
-    data-boxed-layout="full">
+    <div id="main-wrapper"
+        data-layout="vertical"
+        data-navbarbg="skin6"
+        data-sidebartype="full"
+        data-sidebar-position="fixed"
+        data-header-position="fixed"
+        data-boxed-layout="full">
 
-    @include('admin.layouts.header')
-    @include('admin.layouts.left-sidebar')
-    @yield('content')
+        @include('admin.layouts.header')
+        @include('admin.layouts.left-sidebar')
+        @yield('content')
 
-</div>
+    </div>
 
-<script src="{{ asset('assets/libs/jquery/dist/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/jquery/dist/jquery.min.js') }}"></script>
 
-<script src="{{ asset('assets/libs/popper.js/dist/umd/popper.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/popper.js/dist/umd/popper.min.js') }}"></script>
 
-<script src="{{ asset('assets/libs/bootstrap/dist/js/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/bootstrap/dist/js/bootstrap.min.js') }}"></script>
 
-<script src="{{ asset('assets/libs/perfect-scrollbar/dist/perfect-scrollbar.jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/perfect-scrollbar/dist/perfect-scrollbar.jquery.min.js') }}"></script>
 
-<script src="{{ asset('assets/extra-libs/sparkline/sparkline.js') }}"></script>
+    <script src="{{ asset('assets/extra-libs/sparkline/sparkline.js') }}"></script>
 
-<script src="{{ asset('dist/js/waves.js') }}"></script>
+    <script src="{{ asset('admin/dist/js/waves.js') }}"></script>
 
-<script src="{{ asset('dist/js/sidebarmenu.js') }}"></script>
+    <script src="{{ asset('admin/dist/js/sidebarmenu.js') }}"></script>
 
-<script src="{{ asset('dist/js/custom.min.js') }}"></script>
+    <script src="{{ asset('admin/dist/js/custom.min.js') }}"></script>
 
-<script src="{{ asset('assets/libs/chartist/dist/chartist.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/chartist/dist/chartist.min.js') }}"></script>
 
-<script src="{{ asset('assets/libs/chartist-plugin-tooltips/dist/chartist-plugin-tooltip.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/chartist-plugin-tooltips/dist/chartist-plugin-tooltip.min.js') }}"></script>
 
-@stack('js')
+    @stack('js')
 
 </body>
+
 </html>

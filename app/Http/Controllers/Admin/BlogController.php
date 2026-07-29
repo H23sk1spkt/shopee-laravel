@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BlogRequest;
-use App\Http\Requests\CountryRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -16,58 +15,66 @@ class BlogController extends Controller
      */
     public function list()
     {
-        $blogs=DB::table('blogs')->get();
-        return view('user.blog', compact('blogs'));
+        $blogs = DB::table('blogs')->get();
+        return view('admin.blog.blog', compact('blogs'));
     }
     public function list_update($id)
     {
-        $blog=DB::table('blogs')->find($id);
-        return view('user.blogEdit', compact('blog'));
+        $blog = DB::table('blogs')->find($id);
+        return view('admin.blog.blogEdit', compact('blog'));
     }
-
+    public function list_member_detail($id)
+    {
+        $blog = DB::table('blogs')->find($id);
+        return view('frontend.blog.blogDetails', compact('blog'));
+    }
+    public function list_member()
+    {
+        $blogs = DB::table('blogs')->orderByDesc('id')->paginate(3);
+        return view('frontend.blog.blog', compact('blogs'));
+    }
     /**
      * Show the form for creating a new resource.
      */
     public function add(BlogRequest $request)
     {
-        $file=$request->file('image');
-        $fileName=$file->getClientOriginalName();
-        if(!empty($file)){
+        $file = $request->file('image');
+        $fileName = $file->getClientOriginalName();
+        if (!empty($file)) {
             $file->move('uploads/user/avatar', $file->getClientOriginalName());
         }
         DB::table('blogs')->insert([
-            'title'=> $request->title,
-            'image'=> $request->$fileName,
-            'description'=> $request->description,
-            'content'=>$request->content
+            'title' => $request->title,
+            'image' => $request->$fileName,
+            'description' => $request->description,
+            'content' => $request->content
         ]);
         return redirect('/blog');
     }
-    public function update(BlogRequest $request,$id)
+    public function update(BlogRequest $request, $id)
     {
-        $blog=DB::table('blogs')->where('id',$id);
-        $file=$request->file('image');
-        $data=$request->only([
+        $blog = DB::table('blogs')->where('id', $id);
+        $file = $request->file('image');
+        $data = $request->only([
             'title',
             'image',
             'description',
             'content',
         ]);
-        if(!empty($file)){
-            $data['image']=$file->getClientOriginalName();
+        if (!empty($file)) {
+            $data['image'] = $file->getClientOriginalName();
         }
-        if($blog->update($data)){
-            if(!empty($file)){
-            $file->move('uploads/user/avatar', $file->getClientOriginalName());
+        if ($blog->update($data)) {
+            if (!empty($file)) {
+                $file->move('uploads/user/avatar', $file->getClientOriginalName());
             }
             return redirect('/blog');
         }
         return redirect()->back()->withErrors("Update thất bại");
-       
     }
     public function remove($id)
     {
-        DB::table('blogs')->where('id',$id)->delete();
+        DB::table('blogs')->where('id', $id)->delete();
         return redirect('/blog');
     }
 

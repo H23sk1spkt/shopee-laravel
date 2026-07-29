@@ -20,7 +20,7 @@ class ProfileController extends Controller
         $user = Auth::user();
         $user['country_name'] = Db::table('users')->join('countries', 'users.id_country', "=", "countries.id")->where("users.id", $user->id)->value('countries.title');
         $countries = DB::table('countries')->get();
-        return view('user.profile', compact('user', 'countries'));
+        return view('admin.user.profile', compact('user', 'countries'));
     }
 
     /**

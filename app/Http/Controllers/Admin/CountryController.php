@@ -15,8 +15,13 @@ class CountryController extends Controller
      */
     public function list()
     {
-        $data=DB::table('countries')->get();
-        return view('user.country', compact('data'));
+        $data = DB::table('countries')->get();
+        return view('admin.country.country', compact('data'));
+    }
+    public function list_country_register()
+    {
+        $data = DB::table('countries')->get();
+        return view('frontend.member.register', compact('data'));
     }
 
     /**
@@ -25,13 +30,13 @@ class CountryController extends Controller
     public function add(CountryRequest $request)
     {
         DB::table('countries')->insert([
-            'title'=> $request->title,
+            'title' => $request->title,
         ]);
         return redirect('/country');
     }
     public function remove($id)
     {
-        DB::table('countries')->where('id',$id)->delete();
+        DB::table('countries')->where('id', $id)->delete();
         return redirect('/country');
     }
 

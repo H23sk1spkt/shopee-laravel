@@ -1,9 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UserRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -16,17 +18,28 @@ class UserController extends Controller
     {
         //
     }
-
+    public function login(UserRequest $request){
+        $remember=$request->has('remember');
+        $login=[
+            'email'=> $request->email,
+            'password'=> $request->password,
+            'level'=> 1
+        ];
+        if(Auth::attempt($login,$remember)){
+            return redirect('/dashboard');
+        }
+        $login['level']=0;
+        if(Auth::attempt($login,$remember)){
+            return redirect('/blog');
+        }
+        return redirect()->back()->withErrors("Thong tin ko hop le");
+    }
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        DB::table('users')->insert([
-            'name'=>'phan',
-            'email'=> 'haip@gmail.com',
-            'password'=> Hash::make('hai456')
-        ]);
+        //
     }
 
     /**

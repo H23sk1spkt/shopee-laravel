@@ -6,7 +6,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Override;
 
-class ProfileRequest extends FormRequest
+class UserRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,18 +24,14 @@ class ProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'max:100',
-            'email' => 'email|max:100',
-            'password' => 'max:100',
-            'avatar' => 'image|mimes:jpg,jpeg,png|max:2024',
-            "id_country"=> ""
+            'email' => 'email|required',
+            'password' => 'required',
         ];
     }
     public function messages()
     {
         return [
-            'max' => ':attribute ko duoc vuot qua :max ki tu hoac dung luong',
-            'mimes' => ':attribute phải có đuoi từ png,jpeg,jpg '
+            'required' => ':attribute bat buoc nhap '
         ];
     }
 }
