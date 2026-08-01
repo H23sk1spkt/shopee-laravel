@@ -36,3 +36,4 @@ Route::post('/register', [App\Http\Controllers\Frontend\RegisterController::clas
         Route::get('/blog/delete/{id}', [App\Http\Controllers\Admin\BlogController::class, 'remove'])->name('blog.delete');
         Route::get('/blog/member', [App\Http\Controllers\Admin\BlogController::class, 'list_member'])->name('blog_member');
         Route::get('/blog/member/detail/{id}', [App\Http\Controllers\Admin\BlogController::class, 'list_member_detail'])->name('blog.member.detail');
+        Route::post('/blog/member/detail/rate', [App\Http\Controllers\Frontend\RateController::class, 'add'])->name('blog.member.detail.rate');

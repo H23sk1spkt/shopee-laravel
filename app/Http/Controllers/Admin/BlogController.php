@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BlogRequest;
+use App\Http\Requests\admin\BlogRequest;
+use App\Models\Rate;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -26,9 +28,13 @@ class BlogController extends Controller
     public function list_member_detail($id)
     {
         $blog = DB::table('blogs')->find($id);
-        $prev=DB::table('blogs')->where('id','>',$id)->orderBy('id','asc')->first();
-        $next=DB::table('blogs')->where('id','<',$id)->orderBy('id','desc')->first();
-        return view('frontend.blog.blogDetails', compact('blog','prev','next'));
+        $prev = DB::table('blogs')->where('id', '>', $id)->orderBy('id', 'asc')->first();
+        $next = DB::table('blogs')->where('id', '<', $id)->orderBy('id', 'desc')->first();
+        $countRate = Rate::where('id_blog', $id)->count();
+        $avgRate = Rate::where('id_blog', $id)->avg('rate');
+        $avgRate = round($avgRate); // Làm tròn về số sao gần nhất  
+        $check= Rate::where('id_blog',$id)->where('id_user',Auth::id())->exists();
+        return view('frontend.blog.blogDetails', compact('blog', 'prev', 'next', 'countRate', 'avgRate','check'));
     }
     public function list_member()
     {
