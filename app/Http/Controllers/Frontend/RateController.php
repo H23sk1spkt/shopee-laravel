@@ -21,6 +21,13 @@ class RateController extends Controller
     public function add(RateRequest $request)
     {
         $data = $request->all();
+        $check= Rate::where('id_blog',$data['id_blog'])->where('id_user',Auth::id())->exists();
+        if($check){
+            return response()->json([
+                'status'=> false,
+                'message' => 'Bạn đã đánh giá trước đó'
+            ]);
+        }
         Rate::create([
             'rate'=> $data['rate'],
             'id_blog'=> $data['id_blog'],

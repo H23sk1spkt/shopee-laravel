@@ -12,6 +12,7 @@ Route::get('/index', function () {
     return view('frontend/index');
 })->name('index');
 Route::post('/login', [App\Http\Controllers\UserController::class, 'login'])->name('login_post');
+Route::get('/logout', [App\Http\Controllers\UserController::class, 'logout'])->name('logout');
 Route::get('/register', [App\Http\Controllers\Admin\CountryController::class, 'list_country_register']);
 Route::post('/register', [App\Http\Controllers\Frontend\RegisterController::class, 'register'])->name('register');
         Route::get('/profile', [App\Http\Controllers\Admin\ProfileController::class, 'index'])->name('profile');
@@ -34,6 +35,7 @@ Route::post('/register', [App\Http\Controllers\Frontend\RegisterController::clas
         Route::post('/blog/add', [App\Http\Controllers\Admin\BlogController::class, 'add'])->name('blog.add');
         Route::put('/blog/edit/{id}', [App\Http\Controllers\Admin\BlogController::class, 'update'])->name('blog.edit');
         Route::get('/blog/delete/{id}', [App\Http\Controllers\Admin\BlogController::class, 'remove'])->name('blog.delete');
-        Route::get('/blog/member', [App\Http\Controllers\Admin\BlogController::class, 'list_member'])->name('blog_member');
-        Route::get('/blog/member/detail/{id}', [App\Http\Controllers\Admin\BlogController::class, 'list_member_detail'])->name('blog.member.detail');
+        Route::get('/blog/member', [App\Http\Controllers\Frontend\BlogController::class, 'list_member'])->name('blog_member');
+        Route::get('/blog/member/detail/{id}', [App\Http\Controllers\Frontend\BlogController::class, 'list_member_detail'])->name('blog.member.detail');
         Route::post('/blog/member/detail/rate', [App\Http\Controllers\Frontend\RateController::class, 'add'])->name('blog.member.detail.rate');
+        Route::post('/blog/member/detail/cmt', [App\Http\Controllers\Frontend\CommentController::class, 'add'])->name('blog.member.detail.cmt');

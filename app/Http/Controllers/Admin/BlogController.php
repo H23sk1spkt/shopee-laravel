@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\admin\BlogRequest;
+use App\Models\Comments;
 use App\Models\Rate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,22 +25,6 @@ class BlogController extends Controller
     {
         $blog = DB::table('blogs')->find($id);
         return view('admin.blog.blogEdit', compact('blog'));
-    }
-    public function list_member_detail($id)
-    {
-        $blog = DB::table('blogs')->find($id);
-        $prev = DB::table('blogs')->where('id', '>', $id)->orderBy('id', 'asc')->first();
-        $next = DB::table('blogs')->where('id', '<', $id)->orderBy('id', 'desc')->first();
-        $countRate = Rate::where('id_blog', $id)->count();
-        $avgRate = Rate::where('id_blog', $id)->avg('rate');
-        $avgRate = round($avgRate); // Làm tròn về số sao gần nhất  
-        $check= Rate::where('id_blog',$id)->where('id_user',Auth::id())->exists();
-        return view('frontend.blog.blogDetails', compact('blog', 'prev', 'next', 'countRate', 'avgRate','check'));
-    }
-    public function list_member()
-    {
-        $blogs = DB::table('blogs')->orderByDesc('id')->paginate(3);
-        return view('frontend.blog.blog', compact('blogs'));
     }
     /**
      * Show the form for creating a new resource.
