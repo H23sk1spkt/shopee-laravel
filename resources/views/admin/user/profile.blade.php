@@ -74,7 +74,7 @@
             </div>
             <!-- Column -->
             <!-- Column -->
-             <!-- THông báo thành công -->
+            <!-- THông báo thành công -->
             <div class="col-lg-8 col-xlg-9 col-md-7">
                 <div class="card">
                     <div class="card-body">
@@ -111,7 +111,19 @@
                             <div class="form-group">
                                 <label class="col-md-12">Confirm Password</label>
                                 <div class="col-md-12">
-                                    <input type="password" name="password-c"  class="form-control form-control-line">
+                                    <input type="password" name="password-c" class="form-control form-control-line">
+                                    @error('password-c')
+                                    <span style="color:red">{{$message}}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-md-12">Phone</label>
+                                <div class="col-md-12">
+                                    <input type="text" name="phone" value="{{old('phone',$user->phone)}}" class="form-control form-control-line">
+                                    @error('phone')
+                                    <span style="color:red">{{$message}}</span>
+                                    @enderror
                                 </div>
                             </div>
                             <div class="form-group">
@@ -121,15 +133,15 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                        <label class="col-sm-12">Select Country</label>
-                                        <div class="col-sm-12">
-                                            <select name="id_country" class="form-control form-control-line">
-                                                @foreach($countries as $country )
-                                                <option value="{{$country->id}}" {{$country->id ===$user->id_country ? 'selected' : ""}}>{{$country->title}}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
+                                <label class="col-sm-12">Select Country</label>
+                                <div class="col-sm-12">
+                                    <select name="id_country" class="form-control form-control-line">
+                                        @foreach($countries as $country )
+                                        <option value="{{$country->id}}" {{$country->id ===$user->id_country ? 'selected' : ""}}>{{$country->title}}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
                             <div class="form-group">
                                 <div class="col-sm-12">
                                     <button class="btn btn-success">Update Profile</button>
@@ -140,9 +152,9 @@
                 </div>
             </div>
             @if(session('Success'))
-                <div class="alert alert-success">
-                    {{session('Success')}}
-                </div>
+            <div class="alert alert-success">
+                {{session('Success')}}
+            </div>
             @endif
             <!-- Column -->
         </div>

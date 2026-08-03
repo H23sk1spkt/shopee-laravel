@@ -26,6 +26,14 @@ class BlogController extends Controller
         $avgRate = round($avgRate); // Làm tròn về số sao gần nhất 
         //Comments
         $comments= Comments::where('id_blog',$id)->get();
+        $sorted=collect();
+        foreach($comments->where('level',0) as $parent){
+            $sorted->push($parent);
+            foreach($comments->where('level',$parent->id) as $child){
+                $sorted->push($child);
+            }
+        }
+        $comments=$sorted;
         return view('frontend.blog.blogDetails', compact('blog', 'prev', 'next', 'countRate', 'avgRate','comments'));
     }
     public function list_member()

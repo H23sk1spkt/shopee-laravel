@@ -17,7 +17,7 @@ class ProfileController extends Controller
      */
     public function index()
     {
-        $user = Auth::user();
+        $user = User::findOrFail(Auth::id());
         $user['country_name'] = Db::table('users')->join('countries', 'users.id_country', "=", "countries.id")->where("users.id", $user->id)->value('countries.title');
         $countries = DB::table('countries')->get();
         return view('admin.user.profile', compact('user', 'countries'));
@@ -31,9 +31,8 @@ class ProfileController extends Controller
         $user = User::findOrFail(Auth::id());
         $data = $request->all();
         $file = $request->file("avatar");
-        $err = false;
-        if (!empty($file)) {
-            $data['avatar'] = $file->getClientOriginalName();
+        if(!empty($file)){
+            $data['avatar']=$file->getClientOriginalName();
         }
         if ($data['password'] && $data['password'] === $data['password-c']) {
             $data['password'] = bcrypt($data['password']);

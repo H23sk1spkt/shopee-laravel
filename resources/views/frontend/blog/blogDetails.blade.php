@@ -54,57 +54,85 @@
     <span class="rate-np">{{$countRate}}</span>
 </div>
 </div>
-<div class="comment-list">
-    @foreach($comments as $comment)
-    @if($comment->level===0)
-    <li class="media second-media">
-        <a class="pull-left">
-            <img style="width:100px; height:100px" class="media-object" src="{{asset('uploads/user/avatar/'.$comment->avatar)}}" alt="">
+<!-- Phần BLOG -->
+<!-- <li class="media">
+        <a class="pull-left" href="#">
+            <img class="media-object" src="images/blog/man-four.jpg" alt="">
         </a>
         <div class="media-body">
             <ul class="sinlge-post-meta">
-                <li><i class="fa fa-user"></i>{{$comment->name}}</li>
+                <li><i class="fa fa-user"></i>Janis Gallagher</li>
                 <li><i class="fa fa-clock-o"></i> 1:33 pm</li>
                 <li><i class="fa fa-calendar"></i> DEC 5, 2013</li>
             </ul>
-            <p>{{$comment->cmt}}</p>
-            <a class="btn btn-primary reply-btn"><i class="fa fa-reply"></i>Replay</a>
-            <!-- Form rely -->
-            <div class="reply-form" style="display:none">
-                <form>
-                    <div class="text-area">
-                        <div class="blank-arrow">
-                            <label>{{Auth::user()->name}}</label>
-                        </div>
-                        <textarea name="message" rows="11"></textarea>
-                        <button class="btn btn-primary submit" type="submit" data-id="{{$comment->id}}">post comment</button>
-                    </div>
-                </form>
-            </div>
-            <!-- reply -->
-            <div class="reply-list" id="reply-{{$comment->id}}">
-            @foreach($comments as $reply)
-            @if($reply->level==$comment->id)
-                <div class="media second-media comment-child">
-                    <a class="pull-left">
-                        <img style="width:100px; height:100px" class="media-object" src="{{asset('uploads/user/avatar/'.$reply->avatar)}}" alt="">
-                    </a>
-                    <div class="media-body">
-                        <ul class="sinlge-post-meta">
-                            <li><i class="fa fa-user"></i>{{$reply->name}}</li>
-                            <li><i class="fa fa-clock-o"></i> 1:33 pm</li>
-                            <li><i class="fa fa-calendar"></i> DEC 5, 2013</li>
-                        </ul>
-                        <p>{{$reply->cmt}}</p>
-                    </div>
-                </div>
-                @endif
-                @endforeach
-            </div>
-    </div>
+            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.  Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+            <a class="btn btn-primary" href=""><i class="fa fa-reply"></i>Replay</a>
+        </div>
     </li>
-@endif
-@endforeach
+    <li class="media second-media">
+        <a class="pull-left" href="#">
+            <img class="media-object" src="images/blog/man-three.jpg" alt="">
+        </a>
+        <div class="media-body">
+            <ul class="sinlge-post-meta">
+                <li><i class="fa fa-user"></i>Janis Gallagher</li>
+                <li><i class="fa fa-clock-o"></i> 1:33 pm</li>
+                <li><i class="fa fa-calendar"></i> DEC 5, 2013</li>
+            </ul>
+            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.  Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+            <a class="btn btn-primary" href=""><i class="fa fa-reply"></i>Replay</a>
+        </div>
+</li> -->
+<div class="response-area">
+    <h2>{{$comments->count()}} Comments</h2>
+    <ul class="media-list">
+        @foreach($comments as $comment)
+        @if($comment->level===0)
+        <li class="media cmt-{{$comment->id}}">
+            <a class="pull-left">
+                <img style="width:120px; height:120px" class="media-object" src="{{asset('uploads/user/avatar/'.$comment->avatar)}}" alt="">
+            </a>
+            <div class="media-body">
+                <ul class="sinlge-post-meta">
+                    <li><i class="fa fa-user"></i>{{$comment->name}}</li>
+                    <li><i class="fa fa-clock-o"></i> 1:33 pm</li>
+                    <li><i class="fa fa-calendar"></i> DEC 5, 2013</li>
+                </ul>
+                <p>{{$comment->cmt}}</p>
+                <a class="btn btn-primary reply-btn"><i class="fa fa-reply"></i>Replay</a>
+                <!-- Form rely -->
+                <div class="reply-form" style="display:none">
+                    <form>
+                        <div class="text-area">
+                            <div class="blank-arrow">
+                                <label>{{Auth::user()->name}}</label>
+                            </div>
+                            <textarea name="message" rows="11"></textarea>
+                            <button class="btn btn-primary submit" type="submit" data-id="{{$comment->id}}">post comment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </li>
+        @else
+        <!-- reply -->
+        <li class="media second-media cmt-{{$comment->level}}">
+            <a class="pull-left" href="#">
+                <img style="width:100px;height:100px" class="media-object" src="{{asset('uploads/user/avatar/'.$comment->avatar)}}" alt="">
+            </a>
+            <div class="media-body">
+                <ul class="sinlge-post-meta">
+                    <li><i class="fa fa-user"></i>{{$comment->name}}</li>
+                    <li><i class="fa fa-clock-o"></i> 1:33 pm</li>
+                    <li><i class="fa fa-calendar"></i> DEC 5, 2013</li>
+                </ul>
+                <p>{{$comment->cmt}}</p>
+                <a class="btn btn-primary" href=""><i class="fa fa-reply"></i>Replay</a>
+            </div>
+        </li>
+        @endif
+        @endforeach
+    </ul>
 </div>
 <div class="replay-box">
     <div class="row">
@@ -206,10 +234,10 @@
                         alert(data.message);
                         $(".reply-form").slideUp();
                         if (data.result.level != 0) {
-                            var html=`
-                                <div class="media second-media comment-child">
+                            var html = `
+                                <li class="media second-media cmt-${data.result.level}">
                                     <a class="pull-left">
-                                        <img style="width:100px; height:100px" class="media-object" src="/shopee/public/uploads/user/avatar/${data.result.avatar}" alt="">
+                                        <img  style="width:100px;height:100px" class="media-object" src="/shopee/public/uploads/user/avatar/${data.result.avatar}" alt="">
                                     </a>
                                     <div class="media-body">
                                         <ul class="sinlge-post-meta">
@@ -219,14 +247,16 @@
                                         </ul>
                                         <p>${data.result.cmt}</p>
                                     </div>
-                                </div>
+                                </li>
                             `
-                            $('#reply-' + data.result.level).append(html);
+                            var newReply = $(html);
+                            var group = $("." + "cmt-" + data.result.level);
+                            newReply.insertAfter(group.last());
                         } else {
                             var html =
-                            `<li class="media second-media">
+                                `<li class="media cmt-${data.result.id}">
                                     <a class="pull-left">
-                                        <img style="width:100px; height:100px" class="media-object" src="/shopee/public/uploads/user/avatar/${data.result.avatar}" alt="">
+                                        <img style="width:120px; height:120px" class="media-object" src="/shopee/public/uploads/user/avatar/${data.result.avatar}" alt="">
                                     </a>
                                     <div class="media-body">
                                         <ul class="sinlge-post-meta">
@@ -249,12 +279,11 @@
                                             </div>
                                         </form>
                                     </div>
-                                    <div class="reply-list" id="reply-${data.result.id}">
                             </li>`
-                            $('.comment-list').append(html);
+                            $('.media-list').append(html);
                         }
-                        
-                        
+
+
                         $('textarea').val("");
 
                     }
