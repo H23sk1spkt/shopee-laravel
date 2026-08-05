@@ -24,8 +24,22 @@ Route::get('/country', [App\Http\Controllers\Admin\CountryController::class, 'li
 Route::get('/country/add', function () {
     return view('admin/country/countryAdd');
 })->name('country.add.view');
-Route::post('/country', [App\Http\Controllers\Admin\CountryController::class, 'add'])->name('country.add');
+Route::post('/country/add', [App\Http\Controllers\Admin\CountryController::class, 'add'])->name('country.add');
 Route::get('/country/{id}', [App\Http\Controllers\Admin\CountryController::class, 'remove'])->name('country.delete');
+//Category
+Route::get('/category', [App\Http\Controllers\Admin\CategoryController::class, 'list'])->name('category');
+Route::get('/category/add', function () {
+    return view('admin/category/categoryAdd');
+})->name('category.add.view');
+Route::post('/category/add', [App\Http\Controllers\Admin\CategoryController::class, 'add'])->name('category.add');
+Route::get('/category/{id}', [App\Http\Controllers\Admin\CategoryController::class, 'remove'])->name('category.delete');
+//Brand
+Route::get('/brand', [App\Http\Controllers\Admin\BrandController::class, 'list'])->name('brand');
+Route::get('/brand/add', function () {
+    return view('admin/brand/brandAdd');
+})->name('brand.add.view');
+Route::post('/brand/add', [App\Http\Controllers\Admin\BrandController::class, 'add'])->name('brand.add');
+Route::get('/brand/{id}', [App\Http\Controllers\Admin\BrandController::class, 'remove'])->name('brand.delete');
 Route::get('/blog', [App\Http\Controllers\Admin\BlogController::class, 'list'])->name('blog');
 Route::get('/blog/add', function () {
     return view('admin/blog/blogAdd');
@@ -41,3 +55,13 @@ Route::post('/blog/member/detail/rate', [App\Http\Controllers\Frontend\RateContr
 Route::post('/blog/member/detail/cmt', [App\Http\Controllers\Frontend\CommentController::class, 'add'])->name('blog.member.detail.cmt');
 Route::get('/profile/member', [App\Http\Controllers\Frontend\ProfileController::class, 'index'])->name('profile.member');
 Route::put('/profile/member', [App\Http\Controllers\Frontend\ProfileController::class, 'update'])->name('profile.member.update');
+Route::get('/product/add', function () {
+    return view('frontend/product/add-product');
+})->name('product.add');
+//PRODUCT
+Route::get('/product/add', [App\Http\Controllers\Frontend\ProductController::class, 'index_add'])->name('product.add.view');
+Route::post('/product/add', [App\Http\Controllers\Frontend\ProductController::class, 'add'])->name('product.add');
+Route::get('/product', [App\Http\Controllers\Frontend\ProductController::class, 'index'])->name('product');
+Route::get('/product/edit/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'index_edit'])->name('product.edit.view');
+Route::put('/product/edit/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'update'])->name('product.edit');
+Route::get('/product/delete/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'delete'])->name('product.delete');
