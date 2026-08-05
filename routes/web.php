@@ -8,9 +8,6 @@ Route::get('/', function () {
 Route::get('/login', function () {
     return view('login');
 })->name('login');
-Route::get('/index', function () {
-    return view('frontend/index');
-})->name('index');
 Route::post('/login', [App\Http\Controllers\UserController::class, 'login'])->name('login_post');
 Route::get('/logout', [App\Http\Controllers\UserController::class, 'logout'])->name('logout');
 Route::get('/register', [App\Http\Controllers\Admin\CountryController::class, 'list_country_register']);
@@ -65,3 +62,4 @@ Route::get('/product', [App\Http\Controllers\Frontend\ProductController::class, 
 Route::get('/product/edit/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'index_edit'])->name('product.edit.view');
 Route::put('/product/edit/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'update'])->name('product.edit');
 Route::get('/product/delete/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'delete'])->name('product.delete');
+Route::get('/index', [App\Http\Controllers\Frontend\ProductController::class, 'index_list'])->name('index');

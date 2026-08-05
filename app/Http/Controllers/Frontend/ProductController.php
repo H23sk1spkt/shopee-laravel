@@ -24,6 +24,14 @@ class ProductController extends Controller
         $brands = Brands::all();
         return view('frontend.product.add-product', compact('categories', 'brands'));
     }
+    public function index_list()
+    {
+        $products=Products::orderBy("created_at","desc")->take(6)->get();
+        foreach ($products as $product) {
+            $product->avatar = json_decode($product->avatar, true);
+        }
+        return view('frontend.index', compact('products'));
+    }
     public function index_edit($id)
     {
         $categories = Categories::all();
@@ -131,7 +139,17 @@ class ProductController extends Controller
     }
     public function delete($id)
     {
-        Products::destroy($id);
+        $product=Products::find($id);
+        $product['avatar']=json_decode($product['avatar'],true);
+        foreach($product['avatar'] as $group){
+            foreach($group as $file){
+                   $path = public_path('uploads/user/product/'.$file);
+                    if (file_exists($path)) {
+                        unlink($path);
+                    }
+                }
+        }
+        $product->delete();
         return redirect("/product");
     }
 
