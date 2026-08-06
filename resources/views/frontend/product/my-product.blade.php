@@ -24,7 +24,7 @@
                                         
                                     </td>
 									<td class="cart_product">
-										<a ><img style="width:100px;height:100px;" src="{{asset('uploads/user/product/'.$product->avatar)}}" alt=""></a>
+										<a ><img style="width:100px;height:100px;" src="{{asset('uploads/user/product/'. Auth::id().'/'.$product->avatar)}}" alt=""></a>
 									</td>
 									<td class="cart_price">
 										<p>{{$product->price}}</p>

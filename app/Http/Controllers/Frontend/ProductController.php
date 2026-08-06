@@ -27,7 +27,7 @@ class ProductController extends Controller
     }
     public function index_list()
     {
-        $products=Products::orderBy("created_at","desc")->take(6)->get();
+        $products = Products::orderBy("created_at", "desc")->take(6)->get();
         foreach ($products as $product) {
             $product->avatar = json_decode($product->avatar, true);
         }
@@ -35,7 +35,7 @@ class ProductController extends Controller
     }
     public function index_detail()
     {
-        $products=Products::orderBy("created_at","desc")->take(6)->get();
+        $products = Products::orderBy("created_at", "desc")->take(6)->get();
         foreach ($products as $product) {
             $product->avatar = json_decode($product->avatar, true);
         }
@@ -45,70 +45,69 @@ class ProductController extends Controller
     {
         $categories = Categories::all();
         $brands = Brands::all();
-        $product=Products::find($id);
-        $product['avatar']=json_decode($product['avatar'],true);
-        return view('frontend.product.edit-product', compact('product','categories', 'brands'));
+        $product = Products::find($id);
+        $product['avatar'] = json_decode($product['avatar'], true);
+        return view('frontend.product.edit-product', compact('product', 'categories', 'brands'));
     }
-    public function upLoadMultiAvatar($files,$user_Id,$arrImg=[]){
-        $folder=public_path('uploads/user/product/'.$user_Id);
+    public function upLoadMultiAvatar($files, $user_Id, $arrImg = [])
+    {
+        $folder = public_path('uploads/user/product/' . $user_Id);
         File::ensureDirectoryExists($folder);
-        foreach($files as $file){
-            $image=Image::read($file);
+        foreach ($files as $file) {
+            $image = Image::read($file);
             // lấy tên gốc của file ra
-            $baseName=$file->getClientOriginalName();
-            if(File::exists($folder . "/" . $baseName)){
+            $baseName = $file->getClientOriginalName();
+            if (File::exists($folder . "/" . $baseName)) {
                 throw new \Exception("Anh này đã được thêm trước đó ");
-            }
-            else {
-            $name_1 = $file->getClientOriginalName();
-            $name_2 = "hinh2_85_84_" . $file->getClientOriginalName();
-            $name_3 = "hinh3_329_380_" . $file->getClientOriginalName();
-            // thêm ảnh vào thư mục
-            $path = public_path('uploads/user/product/' . $user_Id . "/" . $name_1);
-            $path2 = public_path('uploads/user/product/' . $user_Id . "/"  . $name_2);
-            $path3 = public_path('uploads/user/product/'. $user_Id . "/"  . $name_3);
-            // lưu lại dưới các kích cỡ khác nhau
-            $image->save($path);
-            $image->resize(85, 84)->save($path2);
-            $image->resize(329, 380)->save($path3);
-            $arrImg[] = $name_1;
+            } else {
+                $name_1 = $file->getClientOriginalName();
+                $name_2 = "hinh2_85_84_" . $file->getClientOriginalName();
+                $name_3 = "hinh3_329_380_" . $file->getClientOriginalName();
+                // thêm ảnh vào thư mục
+                $path = public_path('uploads/user/product/' . $user_Id . "/" . $name_1);
+                $path2 = public_path('uploads/user/product/' . $user_Id . "/"  . $name_2);
+                $path3 = public_path('uploads/user/product/' . $user_Id . "/"  . $name_3);
+                // lưu lại dưới các kích cỡ khác nhau
+                $image->save($path);
+                $image->resize(85, 84)->save($path2);
+                $image->resize(329, 380)->save($path3);
+                $arrImg[] = $name_1;
             }
         }
         return $arrImg;
-
     }
-    public function update(ProductRequest $request,$id){
-        $product=Products::find($id);
-        $avatar=json_decode($product['avatar'],true);
-        $data=$request->all();
-        if($request->hinhxoa){
-            foreach($request->hinhxoa as $value){
-                   $path = public_path('uploads/user/product/'. Auth::id(). "/".$avatar[$value]);
-                   $path2 = public_path('uploads/user/product/'. Auth::id(). "/hinh2_85_84_".$avatar[$value]);
-                   $path3 = public_path('uploads/user/product/'. Auth::id(). "/hinh3_329_380_".$avatar[$value]);
-                    foreach ([$path, $path2, $path3] as $file) {
-                        if (file_exists($file)) {
-                            unlink($file);
-                        }
+    public function update(ProductRequest $request, $id)
+    {
+        $product = Products::find($id);
+        $avatar = json_decode($product['avatar'], true);
+        $data = $request->all();
+        if ($request->hinhxoa) {
+            foreach ($request->hinhxoa as $value) {
+                $path = public_path('uploads/user/product/' . Auth::id() . "/" . $avatar[$value]);
+                $path2 = public_path('uploads/user/product/' . Auth::id() . "/hinh2_85_84_" . $avatar[$value]);
+                $path3 = public_path('uploads/user/product/' . Auth::id() . "/hinh3_329_380_" . $avatar[$value]);
+                foreach ([$path, $path2, $path3] as $file) {
+                    if (file_exists($file)) {
+                        unlink($file);
                     }
+                }
                 unset($avatar[$value]);
             }
         }
-        $avatar=array_values($avatar);
-        $data['avatar']=json_encode($avatar);
-        if($request->hasFile('avatar')) {
-            if(count($avatar) + count($request->file('avatar'))<=3){
-            try {
-                $data['avatar'] = json_encode($this->upLoadMultiAvatar($request->file('avatar'),Auth::id(),$avatar));
-            } catch (\Exception $e) {
-                return redirect()->back()->withErrors($e->getMessage());
+        $avatar = array_values($avatar);
+        $data['avatar'] = json_encode($avatar);
+        if ($request->hasFile('avatar')) {
+            if (count($avatar) + count($request->file('avatar')) <= 3) {
+                try {
+                    $data['avatar'] = json_encode($this->upLoadMultiAvatar($request->file('avatar'), Auth::id(), $avatar));
+                } catch (\Exception $e) {
+                    return redirect()->back()->withErrors($e->getMessage());
+                }
+            } else {
+                return redirect()->back()->withErrors('Upload ảnh ko hợp lệ');
             }
-            }
-        else {
-            return redirect()->back()->withErrors('Upload ảnh ko hợp lệ');
         }
-        }
-        if($product->update($data)){
+        if ($product->update($data)) {
             return redirect('/product');
         }
         return redirect()->back()->withErrors("Cập nhập thất bại");
@@ -116,11 +115,11 @@ class ProductController extends Controller
     public function index()
     {
         // đây là 1 collection gồm nhiều model
-        $products=Products::select('id','name','avatar','price')->get();
-        foreach($products as $product){
-            $img=json_decode($product->avatar,true)[0];
+        $products = Products::select('id', 'name', 'avatar', 'price')->get();
+        foreach ($products as $product) {
+            $img = json_decode($product->avatar, true)[0];
             // đây là 1 model (OBJECT) NÊN PHAIR DÙNG ->
-            $product->avatar=$img;
+            $product->avatar = $img;
         }
         return view('frontend.product.my-product', compact('products'));
     }
@@ -131,11 +130,10 @@ class ProductController extends Controller
         $product['id_user'] = Auth::id();
         if ($request->hasFile('avatar')) {
             try {
-                $product["avatar"] = json_encode($this->upLoadMultiAvatar($request->file('avatar'),Auth::id()));
+                $product["avatar"] = json_encode($this->upLoadMultiAvatar($request->file('avatar'), Auth::id()));
             } catch (\Exception $e) {
                 return redirect()->back()->withErrors($e->getMessage());
             }
-            
         }
         if (Products::create($product)) {
             return redirect('/product');
@@ -144,14 +142,17 @@ class ProductController extends Controller
     }
     public function delete($id)
     {
-        $product=Products::find($id);
-        $product['avatar']=json_decode($product['avatar'],true);
-        foreach($product['avatar'] as $file){
-                   $path = public_path('uploads/user/product/'. Auth::id() . "/".$file);
-                    if (file_exists($path)) {
-                        unlink($path);
-                    }
-                
+        $product = Products::find($id);
+        $product['avatar'] = json_decode($product['avatar'], true);
+        foreach ($product['avatar'] as $file) {
+            $path = public_path('uploads/user/product/' . Auth::id() . "/" . $file);
+            $path2 = public_path('uploads/user/product/' . Auth::id() . "/hinh2_85_84_" . $file);
+            $path3 = public_path('uploads/user/product/' . Auth::id() . "/hinh_329_380_" . $file);
+            foreach ([$path, $path2, $path3] as $file) {
+                if (file_exists($file)) {
+                    unlink($file);
+                }
+            }
         }
         $product->delete();
         return redirect("/product");

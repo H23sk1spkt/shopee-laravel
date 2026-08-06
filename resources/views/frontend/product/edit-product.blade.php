@@ -37,7 +37,7 @@
                 <div style="display: flex; gap: 100px;">
                     @foreach($product->avatar as $index =>$value)
                     <div style="text-align: center; margin:auto">
-                        <img src="{{asset('uploads/user/product/'.$value[1])}}" alt="">
+                        <img src="{{asset('uploads/user/product/'. Auth::id().'/hinh2_85_84_'.$value)}}" alt="">
                         <input type="checkbox" name="hinhxoa[]" value="{{$index}}">
                     </div>
                     @endforeach
