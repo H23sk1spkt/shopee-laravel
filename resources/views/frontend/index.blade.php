@@ -8,7 +8,7 @@
 		<div class="product-image-wrapper">
 			<div class="single-products">
 				<div class="productinfo text-center">
-					<img src="{{asset('uploads/user/product/'.$product->avatar[0][0])}}" alt="" />
+					<img src="{{asset('uploads/user/product/'.Auth::id().'/'.$product->avatar[0])}}" alt="" />
 					<h2>{{$product->price}}</h2>
 					<p>{{$product->name}}</p>
 					<a href="#" class="btn btn-default add-to-cart"><i class="fa fa-shopping-cart"></i>Add to cart</a>
@@ -17,7 +17,7 @@
 					<div class="overlay-content">
 						<h2>{{$product->price}}</h2>
 						<p>{{$product->name}}</p>
-						<a href="#" class="btn btn-default add-to-cart"><i class="fa fa-shopping-cart"></i>Add to cart</a>
+						<a id="{{$product->id}}" class="btn btn-default add-to-cart add-to-cart-main "><i class="fa fa-shopping-cart"></i>Add to cart</a>
 					</div>
 				</div>
 			</div>
@@ -416,4 +416,22 @@
 		</a>
 	</div>
 </div><!--/recommended_items-->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+	$(".add-to-cart-main").click(function() {
+		var id=$(this).attr("id");
+		$.ajax({
+			type: "POST",
+			url: "{{route('index.addCart')}}",
+			data: {
+				_token: "{{csrf_token()}}",
+				id: id
+			},
+			success: function(data){
+				$('.cart-count').text(data.totalQty);
+			}
+
+		})
+	})
+</script>
 @endsection

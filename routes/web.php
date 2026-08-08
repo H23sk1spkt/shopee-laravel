@@ -63,3 +63,6 @@ Route::get('/product/edit/{id}', [App\Http\Controllers\Frontend\ProductControlle
 Route::put('/product/edit/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'update'])->name('product.edit');
 Route::get('/product/delete/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'delete'])->name('product.delete');
 Route::get('/index', [App\Http\Controllers\Frontend\ProductController::class, 'index_list'])->name('index');
+Route::get('/product/detail/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'index_detail'])->name('product.detail');
+Route::post('/index', [App\Http\Controllers\Frontend\ProductController::class, 'addCart'])->name('index.addCart');
+Route::post('/cart', [App\Http\Controllers\Frontend\ProductController::class, 'index_cart'])->name('cart');

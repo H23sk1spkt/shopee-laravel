@@ -33,13 +33,13 @@ class ProductController extends Controller
         }
         return view('frontend.index', compact('products'));
     }
-    public function index_detail()
+    public function index_detail($id)
     {
-        $products = Products::orderBy("created_at", "desc")->take(6)->get();
-        foreach ($products as $product) {
-            $product->avatar = json_decode($product->avatar, true);
-        }
-        return view('frontend.index', compact('products'));
+        $product = Products::find($id);
+        $product->avatar = json_decode($product->avatar, true);
+        $brandName=Brands::where('id',$product->id_brand)->value('title');
+        $product['brand_name']=$brandName;
+        return view('frontend.product.product-detail', compact('product'));
     }
     public function index_edit($id)
     {
@@ -157,7 +157,31 @@ class ProductController extends Controller
         $product->delete();
         return redirect("/product");
     }
+    public function addCart(Request $request){
+        $id=$request->id;
+        $product=Products::find($id)->toArray();
+        $cart=session()->get('cart',[]);
+        if(isset($cart[$id])){
+            $cart[$id]['qty']++;
+        }
+        else {
+            $product['qty']=1;
+            $cart[$id]=$product;
 
+        }
+        $S=0;
+        foreach($cart as $value){
+            $S+=$value['qty'];
+        }
+        session()->put('cart',$cart);
+        return response()->json([
+            'cart'=> $cart,
+            'totalQty'=> $S
+        ]);
+    }
+    public function cart(){
+        
+    }
     /**
      * Display the specified resource.
      */
