@@ -166,6 +166,7 @@ class ProductController extends Controller
         }
         else {
             $product['qty']=1;
+            $product['avatar']=json_decode($product['avatar'],true);
             $cart[$id]=$product;
 
         }
@@ -180,7 +181,24 @@ class ProductController extends Controller
         ]);
     }
     public function cart(){
-        
+        return view('frontend.cart.cart');
+    }
+    public function calCart(Request $request){
+        $cart=session()->get('cart',[]);
+        $id=$request->id;
+        if($request->isDelete ==='true'){
+            unset($cart[$id]);
+        }
+        else {
+            if((int)$request->count===1){
+
+                $cart[$id]['qty']++;
+            }
+            else {
+                $cart[$id]['qty']--;
+            }
+        }
+        session()->put('cart',$cart);
     }
     /**
      * Display the specified resource.

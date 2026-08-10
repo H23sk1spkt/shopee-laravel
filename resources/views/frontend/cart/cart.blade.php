@@ -3,6 +3,13 @@
 @section('title', 'Cart')
 
 @section('content')
+@php
+	$cart=session()->get('cart',[]);
+	$S=0;
+	foreach($cart as $product){
+		$S+=((int) preg_replace('/[^0-9]/','',$product['price'])) * $product['qty'];
+	}
+@endphp
 <section id="cart_items">
 	<div class="container">
 		<div class="breadcrumbs">
@@ -24,81 +31,46 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr>
+					@foreach($cart as $product)
+					<tr id="{{$product['id']}}">
 						<td class="cart_product">
-							<a href=""><img src="images/cart/one.png" alt=""></a>
+							<a><img src="{{asset('uploads/user/product/'. Auth::id() . '/hinh2_85_84_' .$product['avatar'][0])}}" alt=""></a>
 						</td>
 						<td class="cart_description">
-							<h4><a href="">Colorblock Scuba</a></h4>
+							<h4><a href="">{{$product['name']}}</a></h4>
 							<p>Web ID: 1089772</p>
 						</td>
 						<td class="cart_price">
-							<p>$59</p>
+							<p>{{$product['price']}}</p>
 						</td>
 						<td class="cart_quantity">
 							<div class="cart_quantity_button">
-								<a class="cart_quantity_up" href=""> + </a>
-								<input class="cart_quantity_input" type="text" name="quantity" value="1" autocomplete="off" size="2">
-								<a class="cart_quantity_down" href=""> - </a>
+								<a class="cart_quantity_up"> + </a>
+								<input class="cart_quantity_input" type="text" name="quantity" value="{{$product['qty']}}" autocomplete="off" size="2">
+								<a class="cart_quantity_down"> - </a>
 							</div>
 						</td>
 						<td class="cart_total">
-							<p class="cart_total_price">$59</p>
+							<p class="cart_total_price">${{((int) preg_replace('/[^0-9]/','',$product['price'])) * $product['qty']}}</p>
 						</td>
 						<td class="cart_delete">
-							<a class="cart_quantity_delete" href=""><i class="fa fa-times"></i></a>
+							<a class="cart_quantity_delete"><i class="fa fa-times"></i></a>
 						</td>
 					</tr>
+				@endforeach
+					<tr>
+						<td></td>
+						<td></td>
+						<td></td>
+						<td></td>
 
-					<tr>
-						<td class="cart_product">
-							<a href=""><img src="images/cart/two.png" alt=""></a>
+						<td >
+							<p class="cart_total_Big">
+								${{$S}}
+							</p>
 						</td>
-						<td class="cart_description">
-							<h4><a href="">Colorblock Scuba</a></h4>
-							<p>Web ID: 1089772</p>
-						</td>
-						<td class="cart_price">
-							<p>$59</p>
-						</td>
-						<td class="cart_quantity">
-							<div class="cart_quantity_button">
-								<a class="cart_quantity_up" href=""> + </a>
-								<input class="cart_quantity_input" type="text" name="quantity" value="1" autocomplete="off" size="2">
-								<a class="cart_quantity_down" href=""> - </a>
-							</div>
-						</td>
-						<td class="cart_total">
-							<p class="cart_total_price">$59</p>
-						</td>
-						<td class="cart_delete">
-							<a class="cart_quantity_delete" href=""><i class="fa fa-times"></i></a>
-						</td>
-					</tr>
-					<tr>
-						<td class="cart_product">
-							<a href=""><img src="images/cart/three.png" alt=""></a>
-						</td>
-						<td class="cart_description">
-							<h4><a href="">Colorblock Scuba</a></h4>
-							<p>Web ID: 1089772</p>
-						</td>
-						<td class="cart_price">
-							<p>$59</p>
-						</td>
-						<td class="cart_quantity">
-							<div class="cart_quantity_button">
-								<a class="cart_quantity_up" href=""> + </a>
-								<input class="cart_quantity_input" type="text" name="quantity" value="1" autocomplete="off" size="2">
-								<a class="cart_quantity_down" href=""> - </a>
-							</div>
-						</td>
-						<td class="cart_total">
-							<p class="cart_total_price">$59</p>
-						</td>
-						<td class="cart_delete">
-							<a class="cart_quantity_delete" href=""><i class="fa fa-times"></i></a>
-						</td>
+
+						<td></td>
 					</tr>
 				</tbody>
 			</table>
@@ -182,4 +154,54 @@
 		</div>
 	</div>
 </section><!--/#do_action-->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+	function calCart(id,count,isDelete){
+		var value=parseInt($('tr#'+id).find('.cart_total_price').text().replace('$',''));
+		var total=parseInt($('.cart_total_Big').text().replace('$',''));
+		var qty=parseInt($('tr#'+id).find(".cart_quantity_input").val());
+		var price=parseInt($('tr#'+id).find('.cart_price p').text().replace('$',''))
+		if(isDelete){
+			$('.cart_total_Big').text('$'+(total-value));
+			$('tr#'+id).remove();
+		}
+		else {
+			if(count===-1 && qty===1){
+				return alert("Số lượng sản phẩm ko được <=0")
+			}
+			var qtyNew=qty+count;
+			$('tr#'+id).find(".cart_quantity_input").val(qtyNew);
+			$('tr#'+id).find('.cart_total_price').text('$'+(value+(price*count)))
+			$('.cart_total_Big').text('$'+(total+(price*count)));
+		}
+		$.ajax({
+			type: 'POST',
+			url: "{{route('cart.cal')}}",
+			data: {
+				_token: "{{csrf_token()}}",
+				id: id,
+				count: count,
+				isDelete : isDelete
+			},
+			success:function(data){
+				console.log(data);
+			},
+			error: function(xhr) {
+				console.log(xhr.responseText);
+			}
+		})
+	}
+	$(".cart_quantity_up").click(function() {
+		var id=$(this).closest("tr").attr('id');
+		calCart(id,1,false);
+	})
+	$(".cart_quantity_down").click(function() {
+		var id=$(this).closest("tr").attr('id');
+		calCart(id,-1,false);
+	})
+	$(".cart_quantity_delete").click(function() {
+		var id=$(this).closest("tr").attr('id');
+		calCart(id,0,true);
+	})
+</script>
 @endsection
