@@ -56,6 +56,8 @@
     <script src="{{ asset('frontend/js/price-range.js') }}"></script>
     <script src="{{ asset('frontend/js/jquery.prettyPhoto.js') }}"></script>
     <script src="{{ asset('frontend/js/main.js') }}"></script>
+    <!-- thêm xử lí search theo price , phải tách code ajax vào file js để làm -->
+    <script src="{{ asset('frontend/js/menu-left.js') }}"></script>
     @yield('js_detail')
 </body>
 

@@ -126,7 +126,7 @@
 						<div class="price-range"><!--price-range-->
 							<h2>Price Range</h2>
 							<div class="well text-center">
-								 <input type="text" class="span2" value="" data-slider-min="0" data-slider-max="600" data-slider-step="5" data-slider-value="[250,450]" id="sl2" ><br />
+								 <input type="text" class="span2" value="" data-slider-min="0" data-slider-max="600" data-slider-step="5" data-slider-value="[250,450]" id="sl2" data-search-url="{{ route('product.searchPrice') }}" ><br />
 								 <b class="pull-left">$ 0</b> <b class="pull-right">$ 600</b>
 							</div>
 						</div><!--/price-range-->
@@ -137,3 +137,24 @@
 					
 					</div>
 				</div>
+<!-- bỏ js vào file js/menu-left  -->
+<!-- <script>
+	$(document).on('slideStop', '#sl2',function(e) {
+		// có thể dùng event để lấy giá trị từ sl2
+		var min=e.value[0];
+		var max=e.value[1];
+		console.log('MIN:', min);
+    	console.log('MAX:', max);
+		$.ajax({
+			type: 'GET',
+			url: "{{route('product.searchPrice')}}",
+			data: {
+				min : min,
+				max: max
+			},
+			success:function(data){
+				$(".features_items").html(data);
+			}
+		})
+	})
+</script> -->

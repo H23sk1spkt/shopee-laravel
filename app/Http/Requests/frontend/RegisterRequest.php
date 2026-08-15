@@ -26,9 +26,10 @@ class RegisterRequest extends FormRequest
             'name' => 'required|max:100',
             'email' => 'required|email|max:100',
             'password' => 'required|max:100',
+            'password-c' => 'required|max:100',
             'phone' => 'required|max:11',
             'avatar' => 'required|image|mimes:jpg,jpeg,png|max:2024',
-            "id_country" => "required"
+            "id_country" => "required",
         ];
     }
     public function messages()

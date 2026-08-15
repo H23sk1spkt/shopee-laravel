@@ -66,9 +66,9 @@ $totalQty+=$item['qty'];
 				<div class="col-md-8 clearfix">
 					<div class="shop-menu clearfix pull-right">
 						<ul class="nav navbar-nav">
-							<li><a href=""><i class="fa fa-user"></i> Account</a></li>
+							<li><a href="{{route('profile.member')}}"><i class="fa fa-user"></i> Account</a></li>
 							<li><a href=""><i class="fa fa-star"></i> Wishlist</a></li>
-							<li><a href="checkout.html"><i class="fa fa-crosshairs"></i> Checkout</a></li>
+							<li><a href="{{route('checkout')}}"><i class="fa fa-crosshairs"></i> Checkout</a></li>
 							<li><a href="{{route('cart')}}"><i class="fa fa-shopping-cart"></i><span class="cart-count">{{$totalQty}}</span></a></li>
 							@if(Auth::check())
 							<li><a href="{{route('logout')}}"><i class="fa fa-lock"></i> Logout</a></li>
@@ -114,12 +114,17 @@ $totalQty+=$item['qty'];
 							</li>
 							<li><a href="404.html">404</a></li>
 							<li><a href="contact-us.html">Contact</a></li>
+							<li><a href="{{route('product.searchAdvance')}}">Search Advance</a></li>
 						</ul>
 					</div>
 				</div>
 				<div class="col-sm-3">
 					<div class="search_box pull-right">
-						<input type="text" placeholder="Search" />
+						<form action="{{route('product.search')}}" method="GET">
+							<!-- lấy giá trị keyword từ request để hiện thị trên value -->
+							<input type="text" name="keyword" value="{{request('keyword')}}" placeholder="Search" />
+							<button type="submit">Search</button>
+						</form>
 					</div>
 				</div>
 			</div>

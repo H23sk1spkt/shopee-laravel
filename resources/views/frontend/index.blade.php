@@ -8,7 +8,7 @@
 		<div class="product-image-wrapper">
 			<div class="single-products">
 				<div class="productinfo text-center">
-					<img src="{{asset('uploads/user/product/'.Auth::id().'/'.$product->avatar[0])}}" alt="" />
+					<img src="{{asset('uploads/user/product/'.$product->id_user.'/'.$product->avatar[0])}}" alt="" />
 					<h2>{{$product->price}}</h2>
 					<p>{{$product->name}}</p>
 					<a href="#" class="btn btn-default add-to-cart"><i class="fa fa-shopping-cart"></i>Add to cart</a>
@@ -24,7 +24,7 @@
 			<div class="choose">
 				<ul class="nav nav-pills nav-justified">
 					<li><a href="#"><i class="fa fa-plus-square"></i>Add to wishlist</a></li>
-					<li><a href="#"><i class="fa fa-plus-square"></i>Add to compare</a></li>
+					<li><a href="{{route('product.detail', $product->id)}}"><i class="fa fa-plus-square"></i>Detail</a></li>
 				</ul>
 			</div>
 		</div>

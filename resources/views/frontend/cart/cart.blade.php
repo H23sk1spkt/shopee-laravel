@@ -34,7 +34,7 @@
 					@foreach($cart as $product)
 					<tr id="{{$product['id']}}">
 						<td class="cart_product">
-							<a><img src="{{asset('uploads/user/product/'. Auth::id() . '/hinh2_85_84_' .$product['avatar'][0])}}" alt=""></a>
+							<a><img src="{{asset('uploads/user/product/'. $product['id_user'] . '/hinh2_85_84_' .$product['avatar'][0])}}" alt=""></a>
 						</td>
 						<td class="cart_description">
 							<h4><a href="">{{$product['name']}}</a></h4>
@@ -142,13 +142,12 @@
 			<div class="col-sm-6">
 				<div class="total_area">
 					<ul>
-						<li>Cart Sub Total <span>$59</span></li>
-						<li>Eco Tax <span>$2</span></li>
+						<li>Cart Sub Total <span class="cart_total_Big">${{$S}}</span></li>
 						<li>Shipping Cost <span>Free</span></li>
-						<li>Total <span>$61</span></li>
+						<li>Total <span class="cart_total_Big">${{$S}}</span></li>
 					</ul>
 					<a class="btn btn-default update" href="">Update</a>
-					<a class="btn btn-default check_out" href="">Check Out</a>
+					<a class="btn btn-default check_out" href="{{route('checkout')}}">Check Out</a>
 				</div>
 			</div>
 		</div>
@@ -174,13 +173,14 @@
 			$('tr#'+id).find('.cart_total_price').text('$'+(value+(price*count)))
 			$('.cart_total_Big').text('$'+(total+(price*count)));
 		}
+		var qtyNew=qty+count;
 		$.ajax({
 			type: 'POST',
 			url: "{{route('cart.cal')}}",
 			data: {
 				_token: "{{csrf_token()}}",
 				id: id,
-				count: count,
+				qty: qtyNew,
 				isDelete : isDelete
 			},
 			success:function(data){

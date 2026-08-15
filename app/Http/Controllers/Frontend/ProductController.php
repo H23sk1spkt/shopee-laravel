@@ -23,7 +23,8 @@ class ProductController extends Controller
     {
         $categories = Categories::all();
         $brands = Brands::all();
-        return view('frontend.product.add-product', compact('categories', 'brands'));
+        $status=Products::select('status')->distinct()->get();
+        return view('frontend.product.add-product', compact('categories', 'brands','status'));
     }
     public function index_list()
     {
@@ -37,8 +38,8 @@ class ProductController extends Controller
     {
         $product = Products::find($id);
         $product->avatar = json_decode($product->avatar, true);
-        $brandName=Brands::where('id',$product->id_brand)->value('title');
-        $product['brand_name']=$brandName;
+        $brandName = Brands::where('id', $product->id_brand)->value('title');
+        $product['brand_name'] = $brandName;
         return view('frontend.product.product-detail', compact('product'));
     }
     public function index_edit($id)
@@ -157,48 +158,99 @@ class ProductController extends Controller
         $product->delete();
         return redirect("/product");
     }
-    public function addCart(Request $request){
-        $id=$request->id;
-        $product=Products::find($id)->toArray();
-        $cart=session()->get('cart',[]);
-        if(isset($cart[$id])){
+    public function addCart(Request $request)
+    {
+        $id = $request->id;
+        $product = Products::find($id)->toArray();
+        $cart = session()->get('cart', []);
+        if (isset($cart[$id])) {
             $cart[$id]['qty']++;
+        } else {
+            $product['qty'] = 1;
+            $product['avatar'] = json_decode($product['avatar'], true);
+            $cart[$id] = $product;
         }
-        else {
-            $product['qty']=1;
-            $product['avatar']=json_decode($product['avatar'],true);
-            $cart[$id]=$product;
-
+        $S = 0;
+        foreach ($cart as $value) {
+            $S += $value['qty'];
         }
-        $S=0;
-        foreach($cart as $value){
-            $S+=$value['qty'];
-        }
-        session()->put('cart',$cart);
+        session()->put('cart', $cart);
         return response()->json([
-            'cart'=> $cart,
-            'totalQty'=> $S
+            'cart' => $cart,
+            'totalQty' => $S
         ]);
     }
-    public function cart(){
+    public function cart()
+    {
         return view('frontend.cart.cart');
     }
-    public function calCart(Request $request){
-        $cart=session()->get('cart',[]);
-        $id=$request->id;
-        if($request->isDelete ==='true'){
+    public function calCart(Request $request)
+    {
+        $cart = session()->get('cart', []);
+        $id = $request->id;
+        if ($request->isDelete === 'true') {
             unset($cart[$id]);
+        } else {
+            // DÙNG cách này để bấm liên tục ko bị sai số
+            $cart[$id]['qty'] = $request->qty;
         }
-        else {
-            if((int)$request->count===1){
+        session()->put('cart', $cart);
+    }
+    public function searchProduct(Request $request)
+    {
+        $key = $request->keyword;
+        $products = Products::where('name', 'like', '%' . $key . '%')->get();
+        foreach ($products as $product) {
+            $product->avatar = json_decode($product->avatar, true);
+        }
+        return view('frontend.member.search', compact('products'));
+    }
+    public function index_searchAdvance()
+    {
+        $products = collect();
+        $status = Products::select('status')->distinct()->get();
+        $categories = Categories::all();
+        $brands = Brands::all();
+        return view("frontend.member.searchAdvance", compact('status', 'categories', 'brands', 'products'));
+    }
+    public function searchAdvance(Request $request)
+    {
+        // query là câu lệnh dùng để chạy trong sql 
+        $query = Products::query();
+        if ($request->name) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+        if ($request->price) {
+            [$min, $max] = explode('-', $request->price);
+            $query->whereRaw("CAST(REPLACE(price,'$','') AS DECIMAL(10,2)) BETWEEN ? AND ?",[$min,$max]);
+        }
+        if ($request->id_category) {
+            $query->where('id_category',$request->id_category);
+        }
+        if ($request->id_brand) {
+            $query->where('id_brand',$request->id_brand);
+        }
+        if ($request->status !== null && $request->status !== "") {
+            $query->where('status',$request->status);
+        }
+        // append dùng để giữ lại các điều kiều khi chuyển trang , khi qua trang 2 thì điều kiện vẫn vậy, không thay đổi gì hết 
+        $products=$query->paginate(3)->appends($request->query());
+        foreach($products as $product){
+            $product->avatar=json_decode($product->avatar,true);
+        }
+        // render chạy file blade và biến nó thành chuỗi data trả về chuỗi html
+        return view('frontend.onepage.product-list',compact('products'))->render();
 
-                $cart[$id]['qty']++;
-            }
-            else {
-                $cart[$id]['qty']--;
-            }
+
+    }
+    public function searchPrice(Request $request){
+        $min=$request->min;
+        $max=$request->max;
+        $products=Products::whereRaw("CAST(REPLACE(price,'$','') AS DECIMAL(10,2)) BETWEEN ? AND ?",[$min,$max])->paginate(6);
+        foreach($products as $product){
+            $product->avatar=json_decode($product->avatar,true);
         }
-        session()->put('cart',$cart);
+        return view('frontend.onepage.product-list',compact('products'));
     }
     /**
      * Display the specified resource.

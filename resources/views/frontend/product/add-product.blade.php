@@ -32,9 +32,10 @@
 					<option value="{{$brand->id}}">{{$brand->title}}</option>
 					@endforeach
 				</select>
-				<select class="form-control form-control-line" id="status-sale">
-					<option value="0">New</option>
-					<option value="1">Sale</option>
+				<select class="form-control form-control-line" id="status" name="status">
+					@foreach($status as $item)
+					<option value="{{$item->status}}">{{$item->status===0 ? "New" : "Sale"}}</option>
+					@endforeach
 				</select>
 				<input style="width:33.33%;" value='0' name="sale" id="sale" type="number" placeholder="Sale" disabled />
 				<input type="text" name="company" placeholder="Company" />
@@ -55,7 +56,7 @@
 	</div>
 </div>
 <script>
-	const status = document.getElementById('status-sale');
+	const status = document.getElementById('status');
 	const sale = document.getElementById('sale');
 	status.addEventListener('change', function() {
 		if (this.value == '1') {

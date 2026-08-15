@@ -24,7 +24,8 @@ class User extends Authenticatable
         'password',
         'phone',
         'avatar',
-        'id_country'
+        'id_country',
+        'level'
     ];
 
     /**
