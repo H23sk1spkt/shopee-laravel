@@ -7,5 +7,10 @@
 </head>
 <body>
     <p>{{$data['body']}}</p>
+    <p>
+        <a href="{{$data['link']}}">
+            Nhấn vào đây để đổi mật khẩu
+        </a>
+    </p>
 </body>
 </html>

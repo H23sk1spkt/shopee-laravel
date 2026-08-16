@@ -10,17 +10,19 @@ Route::get('/login', function () {
 })->name('login');
 Route::post('/login', [App\Http\Controllers\UserController::class, 'login'])->name('login_post');
 Route::get('/request', [App\Http\Controllers\UserController::class, 'forgot'])->name('password.request');
-Route::get('/request', [App\Http\Controllers\UserController::class, 'VerifyEmail'])->name('email.verify');
-Route::get('/changePassword', [App\Http\Controllers\UserController::class, 'verifyPassword']);
+Route::post('/email/verify/', [App\Http\Controllers\UserController::class, 'VerifyEmail'])->name('email.verify');
+Route::get('/changePassword/{token}', [App\Http\Controllers\UserController::class, 'showChangePassword'])
+    ->name('password.change.view');
+Route::put('/changePassword/{token}', [App\Http\Controllers\UserController::class, 'ChangePassword'])->name('password.change');
 Route::get('/logout', [App\Http\Controllers\UserController::class, 'logout'])->name('logout');
 Route::get('/register', [App\Http\Controllers\Admin\CountryController::class, 'list_country_register']);
 Route::post('/register', [App\Http\Controllers\Frontend\RegisterController::class, 'register'])->name('register');
 
-Route::middleware(['auth','level:1'])->group(function(){
+Route::middleware(['auth', 'level:1'])->group(function () {
     Route::get('/profile', [App\Http\Controllers\Admin\ProfileController::class, 'index'])->name('profile');
     Route::put('/profile', [App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('profile.update');
     Route::get('/dashboard', function () {
-    return view('admin/user/dashboard');
+        return view('admin/user/dashboard');
     })->name('dashboard');
     Route::get('/country', [App\Http\Controllers\Admin\CountryController::class, 'list'])->name('country');
     Route::get('/country/add', function () {
@@ -52,7 +54,7 @@ Route::middleware(['auth','level:1'])->group(function(){
     Route::put('/blog/edit/{id}', [App\Http\Controllers\Admin\BlogController::class, 'update'])->name('blog.edit');
     Route::get('/blog/delete/{id}', [App\Http\Controllers\Admin\BlogController::class, 'remove'])->name('blog.delete');
 });
-Route::middleware(['auth','level:0'])->group(function() {
+Route::middleware(['auth', 'level:0'])->group(function () {
     Route::get('/blog/member', [App\Http\Controllers\Frontend\BlogController::class, 'list_member'])->name('blog_member');
     Route::get('/blog/member/detail/{id}', [App\Http\Controllers\Frontend\BlogController::class, 'list_member_detail'])->name('blog.member.detail');
     Route::post('/blog/member/detail/rate', [App\Http\Controllers\Frontend\RateController::class, 'add'])->name('blog.member.detail.rate');

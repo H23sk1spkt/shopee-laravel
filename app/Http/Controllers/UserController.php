@@ -52,21 +52,9 @@ class UserController extends Controller
     {
         return view('forgotpassword');
     }
-    public function verifyPassword()
+    public function VerifyEmail(Request $request)
     {
-        return view('changePassword');
-    }
-    public function ChangePassword(ChangePasswordRequest $request)
-    {
-        $data = $request->all();
-        if ($data['password'] && $data['password'] === $data['password-c']) {
-            $data['password'] = bcrypt($data['password']);
-        } else {
-            return redirect()->back()->withErrors("Mật khẩu xác nhận ko khớp");
-        }
-    }
-    public function VerifyEmail($email)
-    {
+        $email=$request->email;
         if (User::where('email', $email)->exists()) {
             $token = Str::random(64);
             DB::table('password_reset_tokens')->updateOrInsert(
@@ -86,8 +74,32 @@ class UserController extends Controller
             Mail::to($email)->send(
                 new ForgetPassword($data),
             );
+            return redirect()->route('password.request')->with('Sucess',"Đã gửi link đổi mk về email");
         }
-        return redirect()->back('')->withErrors("Email ko tồn tại trong dữ liệu");
+        return redirect()->back()->withErrors("Email ko tồn tại trong dữ liệu");
+    }
+    public function showChangePassword($token){
+        return view('changePassword',compact('token'));
+    }
+    public function ChangePassword(ChangePasswordRequest $request,$token)
+    {
+        $data = $request->all();
+        $email=DB::table('password_reset_tokens')->where('token',$token)->value('email');
+        if($email){
+            if ($data['password'] && $data['password'] === $data['password-c']) {
+                $data['password'] = bcrypt($data['password']);
+            } else {
+                return redirect()->back()->withErrors("Mật khẩu xác nhận ko khớp");
+            }
+            User::where('email',$email)->update([
+                'password'=> $data['password'],
+            ]);
+            DB::table('password_reset_tokens')->where('email',$email)->delete();
+        }
+        else {
+            return redirect()->back()->withErrors("Token ko hợp lệ"); 
+        }
+        return redirect('/login');
     }
     /**
      * Show the form for creating a new resource.
