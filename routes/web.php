@@ -53,6 +53,14 @@ Route::middleware(['auth', 'level:1'])->group(function () {
     Route::post('/blog/add', [App\Http\Controllers\Admin\BlogController::class, 'add'])->name('blog.add');
     Route::put('/blog/edit/{id}', [App\Http\Controllers\Admin\BlogController::class, 'update'])->name('blog.edit');
     Route::get('/blog/delete/{id}', [App\Http\Controllers\Admin\BlogController::class, 'remove'])->name('blog.delete');
+    Route::get('/admin/user', [App\Http\Controllers\Admin\UserController::class, 'list'])->name('user');
+    Route::get('/admin/user/edit/{id}', [App\Http\Controllers\Admin\UserController::class, 'index_update'])->name('admin.user.edit.view');
+    Route::get('/admin/user/delete/{id}', [App\Http\Controllers\Admin\UserController::class, 'remove'])->name('admin.user.delete');
+    Route::put('/admin/user/edit/{id}', [App\Http\Controllers\Admin\UserController::class, 'update'])->name('admin.user.edit');
+    Route::get('/admin/product', [App\Http\Controllers\Admin\ProductController::class, 'list'])->name('admin.product');
+    Route::get('/admin/product/edit/{id}', [App\Http\Controllers\Admin\ProductController::class, 'index_update'])->name('admin.product.edit.view');
+    Route::put('/admin/product/edit/{id}', [App\Http\Controllers\Admin\ProductController::class, 'update'])->name('admin.product.edit');
+    Route::get('/admin/history', [App\Http\Controllers\Admin\HistoryController::class, 'list'])->name('admin.history');
 });
 Route::middleware(['auth', 'level:0'])->group(function () {
     Route::get('/blog/member', [App\Http\Controllers\Frontend\BlogController::class, 'list_member'])->name('blog_member');
