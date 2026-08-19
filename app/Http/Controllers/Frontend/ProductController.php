@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Intervention\Image\Laravel\Facades\Image;
-
+use Illuminate\Support\Str;
 class ProductController extends Controller
 {
     /**
@@ -58,22 +58,19 @@ class ProductController extends Controller
             $image = Image::read($file);
             // lấy tên gốc của file ra
             $baseName = $file->getClientOriginalName();
-            if (File::exists($folder . "/" . $baseName)) {
-                throw new \Exception("Anh này đã được thêm trước đó ");
-            } else {
-                $name_1 = $file->getClientOriginalName();
-                $name_2 = "hinh2_85_84_" . $file->getClientOriginalName();
-                $name_3 = "hinh3_329_380_" . $file->getClientOriginalName();
-                // thêm ảnh vào thư mục
-                $path = public_path('uploads/user/product/' . $user_Id . "/" . $name_1);
-                $path2 = public_path('uploads/user/product/' . $user_Id . "/"  . $name_2);
-                $path3 = public_path('uploads/user/product/' . $user_Id . "/"  . $name_3);
-                // lưu lại dưới các kích cỡ khác nhau
-                $image->save($path);
-                $image->resize(85, 84)->save($path2);
-                $image->resize(329, 380)->save($path3);
-                $arrImg[] = $name_1;
-            }
+            $time=now()->format('YmdHisv');
+            $name_1 = $time . '_'. Str::random(5) . "_" .  $baseName;
+            $name_2 = "hinh2_85_84_" . $name_1;
+            $name_3 = "hinh3_329_380_" . $name_1;
+            // thêm ảnh vào thư mục
+            $path = public_path('uploads/user/product/' . $user_Id . "/" . $name_1);
+            $path2 = public_path('uploads/user/product/' . $user_Id . "/"  . $name_2);
+            $path3 = public_path('uploads/user/product/' . $user_Id . "/"  . $name_3);
+            // lưu lại dưới các kích cỡ khác nhau
+            $image->save($path);
+            $image->resize(85, 84)->save($path2);
+            $image->resize(329, 380)->save($path3);
+            $arrImg[] = $name_1;
         }
         return $arrImg;
     }

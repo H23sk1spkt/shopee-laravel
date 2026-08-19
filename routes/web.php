@@ -8,7 +8,10 @@ Route::get('/', function () {
 Route::get('/login', function () {
     return view('login');
 })->name('login');
-Route::post('/login', [App\Http\Controllers\UserController::class, 'login'])->name('login_post');
+Route::middleware('guest')->group(function(){
+    Route::post('/login', [App\Http\Controllers\UserController::class, 'login'])->name('login_post');
+    Route::post('/register', [App\Http\Controllers\Frontend\RegisterController::class, 'register'])->name('register');
+});
 Route::get('/request', [App\Http\Controllers\UserController::class, 'forgot'])->name('password.request');
 Route::post('/email/verify/', [App\Http\Controllers\UserController::class, 'VerifyEmail'])->name('email.verify');
 Route::get('/changePassword/{token}', [App\Http\Controllers\UserController::class, 'showChangePassword'])
@@ -16,8 +19,19 @@ Route::get('/changePassword/{token}', [App\Http\Controllers\UserController::clas
 Route::put('/changePassword/{token}', [App\Http\Controllers\UserController::class, 'ChangePassword'])->name('password.change');
 Route::get('/logout', [App\Http\Controllers\UserController::class, 'logout'])->name('logout');
 Route::get('/register', [App\Http\Controllers\Admin\CountryController::class, 'list_country_register']);
-Route::post('/register', [App\Http\Controllers\Frontend\RegisterController::class, 'register'])->name('register');
-
+Route::get('/blog/member', [App\Http\Controllers\Frontend\BlogController::class, 'list_member'])->name('blog_member');
+Route::get('/blog/member/detail/{id}', [App\Http\Controllers\Frontend\BlogController::class, 'list_member_detail'])->name('blog.member.detail');
+Route::get('/index', [App\Http\Controllers\Frontend\ProductController::class, 'index_list'])->name('index');
+Route::post('/index', [App\Http\Controllers\Frontend\ProductController::class, 'addCart'])->name('index.addCart');
+Route::get('/cart', [App\Http\Controllers\Frontend\ProductController::class, 'cart'])->name('cart');
+Route::post('/cart', [App\Http\Controllers\Frontend\ProductController::class, 'calCart'])->name('cart.cal');
+Route::get('/checkout', [App\Http\Controllers\Frontend\CheckoutController::class, 'index'])->name('checkout');
+Route::get('/test', [App\Http\Controllers\MailController::class, 'index']);
+Route::post('/checkout/register', [App\Http\Controllers\Frontend\CheckoutController::class, 'register_checkout'])->name('checkout.register');
+Route::get('/search', [App\Http\Controllers\Frontend\ProductController::class, 'searchProduct'])->name('product.search');
+Route::get('/searchAdvance', [App\Http\Controllers\Frontend\ProductController::class, 'index_searchAdvance'])->name('product.searchAdvance.view');
+Route::get('/searchAdvance/search', [App\Http\Controllers\Frontend\ProductController::class, 'searchAdvance'])->name('product.searchAdvance');
+Route::get('/searchPrice', [App\Http\Controllers\Frontend\ProductController::class, 'searchPrice'])->name('product.searchPrice');
 Route::middleware(['auth', 'level:1'])->group(function () {
     Route::get('/profile', [App\Http\Controllers\Admin\ProfileController::class, 'index'])->name('profile');
     Route::put('/profile', [App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('profile.update');
@@ -63,8 +77,6 @@ Route::middleware(['auth', 'level:1'])->group(function () {
     Route::get('/admin/history', [App\Http\Controllers\Admin\HistoryController::class, 'list'])->name('admin.history');
 });
 Route::middleware(['auth', 'level:0'])->group(function () {
-    Route::get('/blog/member', [App\Http\Controllers\Frontend\BlogController::class, 'list_member'])->name('blog_member');
-    Route::get('/blog/member/detail/{id}', [App\Http\Controllers\Frontend\BlogController::class, 'list_member_detail'])->name('blog.member.detail');
     Route::post('/blog/member/detail/rate', [App\Http\Controllers\Frontend\RateController::class, 'add'])->name('blog.member.detail.rate');
     Route::post('/blog/member/detail/cmt', [App\Http\Controllers\Frontend\CommentController::class, 'add'])->name('blog.member.detail.cmt');
     Route::get('/profile/member', [App\Http\Controllers\Frontend\ProfileController::class, 'index'])->name('profile.member');
@@ -79,18 +91,8 @@ Route::middleware(['auth', 'level:0'])->group(function () {
     Route::get('/product/edit/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'index_edit'])->name('product.edit.view');
     Route::put('/product/edit/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'update'])->name('product.edit');
     Route::get('/product/delete/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'delete'])->name('product.delete');
-    Route::get('/index', [App\Http\Controllers\Frontend\ProductController::class, 'index_list'])->name('index');
     Route::get('/product/detail/{id}', [App\Http\Controllers\Frontend\ProductController::class, 'index_detail'])->name('product.detail');
-    Route::post('/index', [App\Http\Controllers\Frontend\ProductController::class, 'addCart'])->name('index.addCart');
-    Route::get('/cart', [App\Http\Controllers\Frontend\ProductController::class, 'cart'])->name('cart');
-    Route::post('/cart', [App\Http\Controllers\Frontend\ProductController::class, 'calCart'])->name('cart.cal');
     //CHECKOUT
-    Route::get('/checkout', [App\Http\Controllers\Frontend\CheckoutController::class, 'index'])->name('checkout');
-    Route::get('/test', [App\Http\Controllers\MailController::class, 'index']);
-    Route::post('/checkout/register', [App\Http\Controllers\Frontend\CheckoutController::class, 'register_checkout'])->name('checkout.register');
     Route::post('/checkout/sendMail', [App\Http\Controllers\Frontend\CheckoutController::class, 'SendEmail'])->name('checkout.mail');
-    Route::get('/search', [App\Http\Controllers\Frontend\ProductController::class, 'searchProduct'])->name('product.search');
-    Route::get('/searchAdvance', [App\Http\Controllers\Frontend\ProductController::class, 'index_searchAdvance'])->name('product.searchAdvance.view');
-    Route::get('/searchAdvance/search', [App\Http\Controllers\Frontend\ProductController::class, 'searchAdvance'])->name('product.searchAdvance');
-    Route::get('/searchPrice', [App\Http\Controllers\Frontend\ProductController::class, 'searchPrice'])->name('product.searchPrice');
+
 });

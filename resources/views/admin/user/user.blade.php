@@ -55,7 +55,9 @@
                                         <td>{{$user->level}}</td>
                                         <td class="text-center">
                                             <a href="{{route('admin.user.edit.view',$user->id)}}">Edit</a>
+                                            @if((int) $user->level !==1 )
                                             <a href="{{route('admin.user.delete',$user->id)}}">Delete</a>
+                                            @endif
                                         </td>
                                     </tr>
                                     @endforeach
