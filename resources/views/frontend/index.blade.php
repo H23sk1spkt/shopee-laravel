@@ -419,7 +419,7 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>
 	$(".add-to-cart-main").click(function() {
-		var id=$(this).attr("id");
+		var id = $(this).attr("id");
 		$.ajax({
 			type: "POST",
 			url: "{{route('index.addCart')}}",
@@ -427,7 +427,7 @@
 				_token: "{{csrf_token()}}",
 				id: id
 			},
-			success: function(data){
+			success: function(data) {
 				$('.cart-count').text(data.totalQty);
 			}
 

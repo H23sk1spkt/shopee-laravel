@@ -11,7 +11,7 @@
 				@method('PUT')
 				<input type="text" value="{{old('name',$user->name)}}"  name="name" placeholder="Name"/>
 				<input type="email" value="{{old('email',$user->email)}}" name="email" placeholder="Email Address"/>
-				<input type="password" value="{{old('password',$user->password)}}" name="password" placeholder="Password"/>
+				<input type="password"  name="password" placeholder="Password"/>
 				<input type="password" name="password-c" placeholder="Password-Confirm"/>
 				<input type="text" value="{{old('phone',$user->phone)}}" name="phone" placeholder="Phone"/>
 				<input type="file" name="avatar" />
