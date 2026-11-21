@@ -32,7 +32,7 @@ class CheckoutController extends Controller
         }
         $S=0;
         foreach($cart as $product){
-		    $S+=((int) preg_replace('/[^0-9]/','',$product['price'])) * $product['qty'];
+		    $S+=((int) preg_replace('/[^0-9]/','',$product['price'])) * (int) $product['qty'];
 	    }
         $user=Auth::user();
         Histories::create([

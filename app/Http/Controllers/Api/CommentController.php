@@ -24,10 +24,12 @@ class CommentController extends Controller
         $data['id_user']=Auth::id();
         $data['avatar']=Auth::user()->avatar;
         $data['name']=Auth::user()->name;
-        if(Comments::create($data)){
+        $comment=Comments::create($data);
+        if($comment){
             return response()->json([
                 'success'=> 'success',
                 'message'=> 'Đăng cmt thành công',
+                'comment'=> $comment
             ]);
         }
         else {

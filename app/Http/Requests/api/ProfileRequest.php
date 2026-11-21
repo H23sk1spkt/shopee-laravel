@@ -22,8 +22,7 @@ class ProfileRequest extends FormRequest
         return [
             'name' => 'max:100|required',
             'email' => 'email|max:100|required',
-            'password' => 'max:100',
-            'password-c' => 'max:100|same:password',
+            'password' => 'max:100|confirmed',
             'phone' => 'max:11|required',
             'avatar' => 'image|mimes:jpg,jpeg,png|max:2024',
             "id_country" => "required"

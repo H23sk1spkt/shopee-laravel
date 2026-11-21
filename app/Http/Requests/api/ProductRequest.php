@@ -25,7 +25,8 @@ class ProductRequest extends FormRequest
             'price' => 'required|max:100',
             'id_category' => 'required',
             'id_brand' => 'required',
-            'sale' => 'max:100|required|min:0',
+            'status' => 'max:1|min:0',
+            'sale' => 'max:100|min:0',
             'company' => 'required|max:100',
             "detail" => "required|max:255",
         ];

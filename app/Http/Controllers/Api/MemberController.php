@@ -9,6 +9,7 @@ use App\Http\Requests\api\RegisterRequest;
 use App\Mail\ForgetPassword;
 use App\Models\Blogs;
 use App\Models\Comments;
+use App\Models\Countries;
 use App\Models\Rate;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -17,6 +18,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+// Đây là model có sẵn trong laravel
+use Laravel\Sanctum\PersonalAccessToken;
+
+use function Laravel\Prompts\table;
 
 class MemberController extends Controller
 {
@@ -51,7 +56,7 @@ class MemberController extends Controller
     }
     public function login(LoginRequest $request)
     {
-        $remember = $request->has('remember');
+        $remember = $request->boolean('remember');
         $login  = [
             'email' => $request->email,
             'password' => $request->password,
@@ -60,25 +65,93 @@ class MemberController extends Controller
         if (Auth::attempt($login, $remember)) {
             /** @var User $user */
             $user = Auth::user();
-            $token = $user->createToken('authToken')->plainTextToken;
+            // ACCESS TOKEN
+            // tạo access-15p
+            $accessToken = $user->createToken(
+                'access_token',
+                ['access'],
+                now()->addMinutes(15)
+            );
+            //Refresh token -30 ngày
+            $refreshToken = $user->createToken(
+                'refresh_token',
+                ['refresh'],
+                now()->addDays(30)
+            );
+            $user->countries = Countries::all();
             return response()->json([
                 'success' => 'success',
-                'token' => $token,
+                'access_token' => $accessToken->plainTextToken,
+                'refresh_token' => $refreshToken->plainTextToken,
+                'expires_in' => 900,
                 'Auth' => $user,
-            ], $this->successStatus);
+            ], 200);
         } else {
             return response()->json([
                 'response' => 'error',
                 'errors' => [
                     'errors' => 'Invalid email or password'
                 ]
-            ]);
+            ], 401);
         }
     }
-    public function logout(Request $request){
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerate();
+    public function refresh_Token(Request $request)
+    {
+        $refreshToken = $request->bearerToken();
+        if (!$refreshToken) {
+            return response()->json([
+                'message' => 'Refresh token is required'
+            ], 401);
+        }
+        $token = PersonalAccessToken::findToken($refreshToken);
+        // kiểm tra token có trong dtb ko
+        if (!$token) {
+            return response()->json([
+                'message' => 'Invalid refresh token'
+            ], 401);
+        }
+        // Phòng trường hợp hacker gửi access token
+        if ($token->name !== 'refresh_token') {
+            return response()->json([
+                'message' => 'Invalid refresh token'
+            ], 401);
+        }
+        if ($token->expires_at && $token->expires_at->isPast()) {
+            return response()->json([
+                'message' => 'Refresh token expired'
+            ], 401);
+        }
+        // Để lấy user ra từ token
+        $user = $token->tokenable;
+        // Rotation : xoay vòng (Quan trọng)
+        // xoá refresh token cũ
+        $token->delete();
+        //Tạo access Token mơi
+        $accessToken = $user->createToken(
+            'access_token',
+            ['access'],
+            now()->addMinutes(15)
+        );
+        // Tạo refresh token mới
+        $newRefreshToken = $user->createToken(
+            'refresh_token',
+            ['refresh'],
+            now()->addDays(30)
+        );
+        return response()->json([
+            'success' => 'success',
+            'access_token' => $accessToken->plainTextToken,
+            'refresh_token' => $newRefreshToken->plainTextToken,
+            'expired_in' => 900,
+        ]);
+    }
+    // lougout này khác với frontend
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+        return response()->json([
+            'message' => 'Đăng xuất thành công'
+        ]);
     }
     public function VerifyEmail(Request $request)
     {
@@ -99,7 +172,7 @@ class MemberController extends Controller
             );
             return response()->json([
                 'success' => 'success',
-                'message'=> 'Gửi mail thành công'
+                'message' => 'Gửi mail thành công'
             ], $this->successStatus);
         } else {
             return response()->json([
@@ -110,30 +183,39 @@ class MemberController extends Controller
             ]);
         }
     }
-    public function changePassword(Request $request){
-        $data=$request->all();
-        $email=DB::table('password_reset_tokens')->where('token',$request->token)->value('email');
-        $user=User::where('email',$email)->first();
-        if($user){
-            if($data['password'] && $data['password']===$data['password-c'] ){
-                $data['password']=bcrypt($data['password']);
-            }
-            else {
+    public function VerifyToken($token)
+    {
+        if (DB::table("password_reset_tokens")->where('token', $token)->exists()) {
+            return response()->json([
+                'success' => 'success'
+            ]);
+        } else {
+            abort(404);
+        }
+    }
+    public function changePassword(Request $request)
+    {
+        $data = $request->all();
+        $email = DB::table('password_reset_tokens')->where('token', $request->token)->value('email');
+        $user = User::where('email', $email)->first();
+        if ($user) {
+            if ($data['password'] && $data['password'] === $data['password_confirmation']) {
+                $data['password'] = bcrypt($data['password']);
+            } else {
                 return response()->json([
                     'response' => 'errors',
-                    'message'=> 'Password not match with Confirm password'
+                    'message' => 'Password not match with Confirm password'
                 ]);
             }
             $user->update([
-                'password'=> $data['password'],
+                'password' => $data['password'],
             ]);
-            DB::table('password_reset_tokens')->where('token',$request->token)->delete();
+            DB::table('password_reset_tokens')->where('token', $request->token)->delete();
             return response()->json([
                 'success' => 'success',
-                'message'=> 'Đổi mật khẩu thành công'
+                'message' => 'Đổi mật khẩu thành công'
             ], $this->successStatus);
-        }
-        else {
+        } else {
             return response()->json([
                 'response' => 'error',
                 'errors' => [

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\api\ProfileRequest as ApiProfileRequest;
-use App\Http\Requests\frontend\ProfileRequest;
 use App\Models\Countries;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -19,21 +18,22 @@ class ProfileController extends Controller
      */
     public function index()
     {
-        $id=Auth::id();
-        $user=User::find($id);
-        if($user){
+        $id = Auth::id();
+        $user = User::find($id);
+        $countries = Countries::all();
+        if ($user) {
             return response()->json([
-                'success'=> 'success',
-                'user'=> [
-                    'user'=>$user
+                'success' => 'success',
+                'user' => [
+                    'user' => $user,
+                    'countries' => $countries
                 ]
             ]);
-        }
-        else {
+        } else {
             return response()->json([
-                'response'=> 'error',
-                'errors'=> [
-                    'errors'=>'Invalid user'
+                'response' => 'error',
+                'errors' => [
+                    'errors' => 'Invalid user'
                 ]
             ]);
         }
@@ -43,35 +43,41 @@ class ProfileController extends Controller
      */
     public function update(ApiProfileRequest $request)
     {
-        $data=$request->all();
-        $user=User::findOrFail(Auth::id());
-        $oldPath=public_path('uploads/user/avatar/'. $user->avatar);
-        $file=$request->file('avatar');
-        unset($data['password-c']);
-        if($data['password']){
-            $data['password']=bcrypt($data['password']);
+        $data = $request->all();
+        $user = User::findOrFail(Auth::id());
+        $oldPath = public_path('uploads/user/avatar/' . $user->avatar);
+        $file = $request->file('avatar');
+        // Không lưu field này vào database
+        // Password rỗng thì không update password
+        if (!empty($data['password'])) {
+            $data['password'] = bcrypt($data['password']);
+        } else {
+            unset($data['password']);
         }
-        if(!empty($file)){
-            $data['avatar']=$file->getClientOriginalName();
+        if (!empty($file)) {
+            $data['avatar'] = $file->getClientOriginalName();
         }
-        if($user->update($data)){
-            if(!empty($file)){
+        $userUpdate = $user->update($data);
+        if ($userUpdate) {
+            if (!empty($file)) {
                 unlink($oldPath);
                 $file->move('uploads/user/avatar', $file->getClientOriginalName());
-            }
+            } 
+            $user->countries=Countries::all();
             return response()->json([
-                'success'=> 'success',
-                'message'=> 'Cập nhập tài khoản thành công'
-            ]);
+                    'success' => 'success',
+                    'message' => 'Cập nhập tài khoản thành công',
+                    'Auth' => $user
+                ]);
         }
         else {
-            return response()->json([
-                'response'=> 'error',
-                'errors'=> [
-                    'errors'=>'Cập nhập tài khoản thất bại'
-                ]
-            ]);
-        }
+                return response()->json([
+                    'response' => 'error',
+                    'errors' => [
+                        'errors' => 'Cập nhập tài khoản thất bại'
+                    ]
+                ]);
+            }
 
     }
     public function create() {}

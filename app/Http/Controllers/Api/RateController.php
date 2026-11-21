@@ -23,23 +23,32 @@ class RateController extends Controller
     {
         $data=$request->all();
         $data['id_user']=Auth::id();
-        $rate=Rate::create($data);
-        if($rate){
+        $check=Rate::where('id_blog',$data['id_blog'])->where('id_user',$data['id_user'])->exists();
+        if($check){
             return response()->json([
-                'success'=>'success',
-                'message'=> "Đánh giá thành công",
-                'rates'=> [
-                    'rates'=> $rate
-                ]
-            ]);
+                'response'=> 'error',
+                'message' => "KH đã đánh giá trước đây"
+            ],400);
         }
         else {
-            return response()->json([
+            $rate=Rate::create($data);
+            if($rate){
+                return response()->json([
+                    'success'=>'success',
+                'message'=> "Đánh giá thành công",
+                'rates'=> [
+                    'rate'=> $rate
+                ]
+            ]);
+            }
+            else {
+                return response()->json([
                 'response'=> 'error',
                 'errors'=> [
                     'errors'=> 'Đánh giá thất bại'
                 ]
-            ]);
+            ],400);
+            }
         }
     }
 

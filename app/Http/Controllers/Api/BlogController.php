@@ -29,8 +29,11 @@ class BlogController extends Controller
     public function list_member_detail($id)
     {
         $blog=Blogs::find($id);
+        $prev=Blogs::where('id','>',$id)->orderBy('id','asc')->first();
+        $next=Blogs::where('id','<',$id)->orderBy('id','desc')->first();
         $avgRate=Rate::where('id_blog',$id)->avg('rate');
         $avgRate=round($avgRate);
+        $countVote=Rate::where('id_blog',$id)->count();
         $comments=Comments::where('id_blog',$id)->get();
         $sort=collect();
         foreach($comments->where('level',0) as $parent ){
@@ -44,7 +47,10 @@ class BlogController extends Controller
             'success'=> 'success',
             'blog'=> $blog,
             'avgRate'=>$avgRate,
+            'countVote'=> $countVote,
             'comments'=> $comments,
+            'prev'=> $prev,
+            'next'=> $next,
         ],$this->successStatus);
     }
     /**
